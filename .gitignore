@@ -1,0 +1,15 @@
+﻿.env
+.env.*
+!.env.example
+
+.n8n/
+credentials/
+secrets/
+
+*.sqlite
+*.db
+database.sqlite
+
+node_modules/
+.DS_Store
+Thumbs.db

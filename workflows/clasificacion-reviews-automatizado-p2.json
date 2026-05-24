@@ -1,0 +1,272 @@
+{
+  "updatedAt": "2026-05-24T17:33:45.417Z",
+  "createdAt": "2026-05-23T20:53:25.502Z",
+  "id": "8W3YgApahlAVulPP",
+  "name": "Clasificación de reviews automatizado_P2",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Atencion al cliente",
+        "formDescription": "how satisfied are you",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Your Name",
+              "placeholder": "Write your name"
+            },
+            {
+              "fieldLabel": "Your review",
+              "placeholder": "Write your customer experience"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -464,
+        -16
+      ],
+      "id": "995122e6-f0d9-413f-a585-f0f2b18ef90e",
+      "name": "On form submission",
+      "webhookId": "e276b5b1-1e17-44be-988d-27e46b482998"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json['Your review'] }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "={{ $json['Your review'] }}"
+            },
+            {
+              "message": "Eres un clasificador de sentimiento especializado en análisis de reviews de clientes.  \nTu tarea es analizar cada review y clasificarla únicamente en una de estas tres categorías:  - positivo - negativo - neutral  Criterios: \n- Clasifica como \"positivo\" si la review expresa satisfacción, recomendación, buena experiencia, elogios o intención de volver a comprar. \n- Clasifica como \"negativo\" si la review expresa quejas, mala experiencia, insatisfacción, problemas con el producto, servicio, entrega o atención. \n- Clasifica como \"neutral\" si la review es informativa, ambigua, mixta, no expresa una emoción clara o no permite determinar una opinión definitiva. \n\n Reglas obligatorias: \n- No inventes información. \n- No expliques el análisis. \n- No uses markdown. \n- Usa exactamente una de estas etiquetas: \"positivo\", \"negativo\" o \"neutral\"."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -192,
+        32
+      ],
+      "id": "059b2eb7-c656-4708-b144-8652beb4801c",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -272,
+        144
+      ],
+      "id": "15678fd0-e818-4a2e-aeb9-2658f1e1c9ee",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "oYrWhC39JQGkWOQd",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        96,
+        -176
+      ],
+      "id": "9ff36bc9-1863-4ff2-8635-7bdb36b1ee1f",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/11RrJ-MeoYMwBOjZT-LM1qiZ6osf188klPZ_-SHT5gvQ/edit?gid=286212994#gid=286212994",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 286212994,
+          "mode": "list",
+          "cachedResultName": "Clasificacion reviews",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11RrJ-MeoYMwBOjZT-LM1qiZ6osf188klPZ_-SHT5gvQ/edit#gid=286212994"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json['Your Name'] }}",
+            "Clasificacion review": "={{ $json.text }}"
+          },
+          "matchingColumns": [
+            "Name"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Clasificacion review",
+              "displayName": "Clasificacion review",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        304,
+        -176
+      ],
+      "id": "520c5620-761e-44d5-b893-24e7f9a53a85",
+      "name": "Append row in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "lnt7f3p41KcMZuAq",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "e646fc09-38d8-4482-a6bc-e88186a099f8",
+  "activeVersionId": "e646fc09-38d8-4482-a6bc-e88186a099f8",
+  "versionCounter": 134,
+  "triggerCount": 1,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-05-23T20:53:25.512Z",
+      "createdAt": "2026-05-23T20:53:25.512Z",
+      "role": "workflow:owner",
+      "workflowId": "8W3YgApahlAVulPP",
+      "projectId": "ilkg1sTUMwKvNJ2a",
+      "project": {
+        "updatedAt": "2026-05-16T20:54:07.847Z",
+        "createdAt": "2026-05-16T20:52:49.443Z",
+        "id": "ilkg1sTUMwKvNJ2a",
+        "name": "Christian Hoppe <choppeb@hotmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "65956d5d-3a87-4363-9151-ef5d4962c6ae"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": "Version e646fc09",
+    "description": ""
+  }
+}
